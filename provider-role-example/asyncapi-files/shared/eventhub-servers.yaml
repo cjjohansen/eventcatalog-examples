@@ -1,0 +1,61 @@
+# Shared Event Hub Server Definitions
+# Can be referenced individually or copied as a block
+
+servers:
+  # Production Environment
+  production-amqp:
+    host: 'gl-eh-logistics-p-azwe.servicebus.windows.net'
+    protocol: amqps
+    description: Azure Event Hub production namespace (AMQP)
+  production-kafka:
+    host: 'gl-eh-logistics-p-azwe.servicebus.windows.net:9093'
+    protocol: kafka
+    description: Azure Event Hub production namespace (Kafka)
+  
+  # Test Environment  
+  test-amqp:
+    host: 'gl-eh-logistics-t-azwe.servicebus.windows.net'
+    protocol: amqps
+    description: Azure Event Hub test namespace (AMQP)
+  test-kafka:
+    host: 'gl-eh-logistics-t-azwe.servicebus.windows.net:9093'
+    protocol: kafka
+    description: Azure Event Hub test namespace (Kafka)
+  
+  # Sandbox Environment
+  sand-amqp:
+    host: 'gl-eh-logistics-s-azwe.servicebus.windows.net'
+    protocol: amqps
+    description: Azure Event Hub sandbox namespace (AMQP)
+  sand-kafka:
+    host: 'gl-eh-logistics-s-azwe.servicebus.windows.net:9093'
+    protocol: kafka
+    description: Azure Event Hub sandbox namespace (Kafka)
+
+# For individual component references
+components:
+  servers:
+    production-amqp:
+      host: 'gl-eh-logistics-p-azwe.servicebus.windows.net'
+      protocol: amqps
+      description: Azure Event Hub production namespace (AMQP)
+    production-kafka:
+      host: 'gl-eh-logistics-p-azwe.servicebus.windows.net:9093'
+      protocol: kafka
+      description: Azure Event Hub production namespace (Kafka)
+    test-amqp:
+      host: 'gl-eh-logistics-t-azwe.servicebus.windows.net'
+      protocol: amqps
+      description: Azure Event Hub test namespace (AMQP)
+    test-kafka:
+      host: 'gl-eh-logistics-t-azwe.servicebus.windows.net:9093'
+      protocol: kafka
+      description: Azure Event Hub test namespace (Kafka)
+    sand-amqp:
+      host: 'gl-eh-logistics-s-azwe.servicebus.windows.net'
+      protocol: amqps
+      description: Azure Event Hub sandbox namespace (AMQP)
+    sand-kafka:
+      host: 'gl-eh-logistics-s-azwe.servicebus.windows.net:9093'
+      protocol: kafka
+      description: Azure Event Hub sandbox namespace (Kafka)

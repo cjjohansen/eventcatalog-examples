@@ -1,0 +1,162 @@
+# CloudEventHeaders schema for AMQP (Azure Event Hub)
+# Shared for all asyncapi files, using cloudEvents: prefix
+
+components:
+  schemas:
+    CloudEventHeaders:
+      type: object
+      description: |
+        CloudEvents context attributes as defined in the CloudEvents spec v1.0.2.
+        In binary mode, these are transmitted as message headers with the "cloudEvents:" prefix
+        (except for content-type which is a standard AMQP header).
+        Implementation follows the Galaxi Logistics Systems (GLS) CloudEvents standards and integration
+        with Azure Event Hubs.
+      properties:
+        # Required CloudEvent attributes (Spec v1.0.2)
+        cloudEvents:id:
+          type: string
+          description: |
+            Unique identifier for the event.
+            Must be unique within producer scope.
+            Combined with source for global uniqueness.
+            Non-empty string, typically a UUID.
+          example: '66c65c00-cf49-4559-9443-1ad0563a4449'
+        cloudEvents:source:
+          type: string
+          format: uri-reference
+          description: |
+            URI identifying the context where the event happened.
+            Must be non-empty. Prefer absolute URIs.
+          example: 'https://api.galaxilogistics.com/schemas/'
+        cloudEvents:type:
+          type: string
+          description: |
+            Value describing the type of event.
+            Must use reverse-DNS prefix for Galaxi Logistics events.
+            Must be non-empty.
+          example: 'com.galaxilogistics.schemas.category.created'
+        cloudEvents:specversion:
+          type: string
+          const: '1.0'
+          description: |
+            The version of the CloudEvents specification.
+            Must be "1.0" for CloudEvents 1.0.2 compatibility.
+          example: '1.0'
+        content-type:
+          type: string
+          description: |
+            Content type of the data attribute (RFC 2046 media type).
+            For Avro-serialized data in binary mode, this should be 'application/avro'.
+            When using Schema Registry, this can include schema information as
+            'application/avro;schema=<schema-id>'.
+          example: 'application/avro'
+        # Optional CloudEvent attributes (Spec v1.0.2)
+        cloudEvents:time:
+          type: string
+          format: date-time
+          description: |
+            Timestamp of when the event happened.
+            RFC 3339 format.
+          example: '2023-09-15T08:22:33Z'
+        cloudEvents:dataschema:
+          type: string
+          format: uri
+          description: |
+            URI identifying the schema that data adheres to.
+            Points to Azure Schema Registry schema.
+          example: 'https://myregistry.servicebus.windows.net/$schemagroups/defaultGroup/schemas/com.galaxilogistics.schemas.logistics.ShipmentDispatched'
+        cloudEvents:subject:
+          type: string
+          description: |
+            Subject of the event in the context of the source.
+            For shipment events, typically the shipment ID.
+          example: 'shipment-SH-2024-001234'
+        cloudEvents:datacontenttype:
+          type: string
+          description: |
+            Content type of the data value.
+            For Avro-serialized data with Schema Registry, use 'application/avro'.
+            This property is deprecated in favor of the content-type header in binary mode.
+          example: 'application/avro'
+        # Standard CloudEvent Extensions used by Galaxi Logistics Systems (GLS)
+        cloudEvents:sequence:
+          type: string
+          description: |
+            Sequence number of the event.
+            Used for ordering events in a stream.
+            Exposed via ISequenced interface in domain models.
+          example: '42'
+        cloudEvents:sequencetype:
+          type: string
+          description: |
+            Type of sequence.
+            Valid values: integer, string.
+          example: 'integer'
+        cloudEvents:correlationid:
+          type: string
+          description: |
+            Correlation ID for linking events in the same logical flow.
+            Exposed via ICorrelated interface in domain models.
+          example: 'workflow-abc123'
+        cloudEvents:partitionkey:
+          type: string
+          description: |
+            Partition key for the event.
+            Used by Event Hubs to determine partition assignment.
+            For category events, typically the category ID.
+          example: 'category-123'
+        cloudEvents:traceparent:
+          type: string
+          description: |
+            W3C trace context trace-parent header.
+            Used for distributed tracing across services.
+          example: '00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01'
+        cloudEvents:tracestate:
+          type: string
+          description: |
+            W3C trace context trace-state header.
+            Used for distributed tracing across services.
+          example: 'congo=t61rcWkgMzE'
+        cloudEvents:schemaregistry:
+          type: string
+          description: |
+            The Azure Schema Registry namespace.
+            Used to identify the schema registry for validation.
+          example: 'myregistry.servicebus.windows.net'
+        cloudEvents:schemagroup:
+          type: string
+          description: |
+            The Azure Schema Registry group name.
+            Follows schema group naming convention.
+          example: 'logistics'
+        cloudEvents:schemaname:
+          type: string
+          description: |
+            The schema name used for the data payload.
+            Follows schema naming convention.
+          example: 'com.galaxilogistics.schemas.logistics.ShipmentDispatched'
+        cloudEvents:schemaversion:
+          type: string
+          description: |
+            The version of the schema used for the data payload.
+            Semantic versioning format.
+          example: '1.1.0'
+      required:
+        - cloudEvents:id
+        - cloudEvents:source
+        - cloudEvents:type
+        - cloudEvents:specversion
+        - content-type
+        - cloudEvents:time
+        - cloudEvents:dataschema
+        - cloudEvents:subject
+        - cloudEvents:datacontenttype
+        - cloudEvents:sequence
+        - cloudEvents:sequencetype
+        - cloudEvents:correlationid
+        - cloudEvents:partitionkey
+        - cloudEvents:traceparent
+        - cloudEvents:schemaregistry
+        - cloudEvents:schemagroup
+        - cloudEvents:schemaname
+        - cloudEvents:schemaversion

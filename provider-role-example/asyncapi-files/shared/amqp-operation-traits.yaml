@@ -1,0 +1,15 @@
+components:
+  operationTraits:
+    amqpProducerTrait:
+      bindings:
+        amqp:
+          bindingVersion: '0.3.0'
+      tags:
+        - name: produce
+    amqpConsumerTrait:
+      bindings:
+        amqp:
+          ack: true
+          bindingVersion: '0.3.0'
+      tags:
+        - name: consume

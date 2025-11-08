@@ -1,0 +1,20 @@
+{
+  "name": "eventcatalog-provider-role-example",
+  "version": "1.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "eventcatalog dev",
+    "build": "eventcatalog build",
+    "start": "eventcatalog start",
+    "preview": "eventcatalog preview",
+    "generate": "eventcatalog generate",
+    "fix-event-ids": "pwsh -File ./fix-event-ids.ps1",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "@eventcatalog/core": "^2.63.0",
+    "@eventcatalog/generator-asyncapi": "^5.0.4",
+    "mermaid": "^11.9.0",
+    "onnxruntime-web": "^1.22.0"
+  }
+}

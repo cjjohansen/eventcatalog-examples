@@ -1,0 +1,13 @@
+components:
+  messageTraits:
+    amqpBinaryTrait:
+      contentType: avro/binary+{schemaId}
+      headers:
+        $ref: './cloudevents-amqp.yaml#/components/schemas/CloudEventHeaders'
+      bindings:
+        amqp:
+          contentEncoding: binary
+          bindingVersion: '0.3.0'
+      tags:
+        - name: cloudevents-binary
+        - name: avro

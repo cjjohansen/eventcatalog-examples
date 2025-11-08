@@ -1,0 +1,70 @@
+asyncapi: 3.0.0
+id: 'urn:com:galaxilogistics:schemas:logistics:delivery-tracking:delivery-tracking-service'
+defaultContentType: avro/binary+{schemaId}
+
+info:
+  title: Delivery Tracking Service
+  version: 1.1.0
+  description: |
+    Delivery Tracking Service that consumes shipment dispatch events for real-time tracking.
+    This service receives shipment dispatch events from the Warehouse Inventory Service
+    and provides tracking updates and notifications to customers.
+    
+    All events conform to CloudEvents v1.0.2 specification.
+
+    This service uses CloudEvents binary mode, where all CloudEvent context attributes
+    are transmitted as message headers. Note: AMQP implementation uses "cloudEvents:" prefix
+    (e.g., "cloudEvents:id"), while this spec uses "ce-" prefix for documentation clarity.
+
+    **Tag Explanation:**
+      - `domain:{{DomainName}}`: Indicates the high-level business domain this API belongs to.
+      - `subdomain:{{SubdomainName}}`: Specifies a more focused area within the domain.
+      - `service:{{ServiceName}}`: Identifies the specific service that consumes the events.
+  contact:
+    name: Delivery Tracking Team - Logistics
+    email: GLS-DeliveryTracking@galaxilogistics.onmicrosoft.com
+
+servers:
+  production:
+    $ref: './shared/eventhub-servers.yaml#/servers/production-amqp'
+  test:
+    $ref: './shared/eventhub-servers.yaml#/servers/test-amqp'  
+  sand:
+    $ref: './shared/eventhub-servers.yaml#/servers/sand-amqp'
+
+channels:
+  shipment-dispatched-events:
+    $ref: './logistics-warehouse-inventory-service-async-api.yaml#/channels/shipment-dispatched-events'
+
+operations:
+  consumeShipmentDispatched:
+    action: receive
+    channel:
+      $ref: '#/channels/shipment-dispatched-events'
+    description: |
+      Consume shipment dispatch events from the shipment-dispatched-events channel.
+      This operation is performed by the Delivery Tracking Service to receive shipment
+      information for real-time tracking and customer notifications.
+    summary: Consume shipment dispatch events
+    tags:
+      - $ref: '#/components/tags/consumer'
+      - $ref: '#/components/tags/delivery-tracking'
+    messages:
+      - $ref: '#/channels/shipment-dispatched-events/messages/ShipmentDispatched'
+        x-eventcatalog-role: client
+    bindings:
+      amqp:
+        ack: true
+        bindingVersion: '0.3.0'
+
+components:
+  tags:
+    consumer:
+      name: consumer
+      description: Inbound operation - service consumes events from this channel
+    delivery-tracking:
+      name: delivery-tracking
+      description: Real-time shipment tracking and customer notification operations
+    logistics:
+      name: logistics
+      description: Logistics and supply chain operations

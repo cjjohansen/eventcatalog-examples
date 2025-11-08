@@ -1,0 +1,114 @@
+# EventCatalog File Standards
+
+## Event File Structure (index.mdx)
+Every event file must follow this structure:
+
+### 1. Frontmatter Requirements
+```yaml
+---
+id: [PascalCase event name]
+name: [Same as id]
+version: [Semantic version]
+summary: [Brief description]
+badges: []
+schemaPath: schema.avro
+owners:
+  - [team-id from teams folder]
+channels:
+  - id: [channel-id from channels folder]
+    version: [channel version]
+producers:
+  - [Producing service name]
+consumers:
+  - [List of consuming services]
+---
+```
+
+### 2. Version Standards
+- Base events (e.g., ShipmentDispatched, InvoiceGenerated): version 0.0.1
+- Event-suffixed events (e.g., ShipmentDispatchedEvent, InvoiceGeneratedEvent): version 5.0.0
+
+### 3. Required Sections
+```markdown
+# Overview
+[Event description and purpose]
+
+## Event Details
+- Event Name: [Same as id]
+- Domain: [Domain name]
+- Service: [Service name]
+- Type: Business Event
+- Version: [Same as frontmatter version]
+
+## Triggering Conditions
+[List of conditions that trigger this event]
+
+## Key Information Included
+[Structured information about event payload]
+
+## Sample Usage
+[JSON example of the event]
+
+## Architecture
+<NodeGraph />
+
+## Schema
+<SchemaViewer file="schema.avro" title="Message Schema" maxHeight="500" />
+```
+
+## Naming Conventions
+1. Event IDs:
+   - Must be PascalCase
+   - Base events: [Action] (e.g., ShipmentDispatched, InvoiceGenerated)
+   - Extended events: [Action]Event (e.g., ShipmentDispatchedEvent, InvoiceGeneratedEvent)
+
+2. File Structure:
+   - Event file must be named `index.mdx`
+   - Schema file must be named `schema.avro`
+
+## Channel Configuration
+1. Channel IDs must match existing channels in the channels folder:
+   - shipment-tracking-events
+   - delivery-notifications-events
+   - warehouse-inventory-events
+   - invoice-processing-events
+   - logistics-operations-events
+   - inventory.{env}.events
+   - warehouse-management-events
+   - delivery-events
+
+## Team References
+1. Owner references must:
+   - Match team IDs from the teams folder
+   - Use kebab-case format
+   - Example: delivery-tracking-team, warehouse-operations-team
+
+## Schema Standards
+1. Schema files:
+   - Must be named `schema.avro`
+   - Referenced in frontmatter as `schemaPath: schema.avro`
+   - Referenced in SchemaViewer component as `<SchemaViewer file="schema.avro" />`
+
+## Content Guidelines
+1. Summary:
+   - Should start with "Event emitted when..."
+   - Be clear and concise
+   - Describe the specific trigger condition
+
+2. Consumers:
+   - List all services that process this event
+   - Include analytics and monitoring services where relevant
+
+3. Sample Usage:
+   - Provide realistic JSON examples
+   - Include all required fields
+   - Use consistent ID formats (e.g., "CAT-123", "PROD-123")
+
+## Common Mistakes to Avoid
+1. Inconsistent casing in IDs
+2. Missing channel configuration
+3. Wrong schema file references
+4. Incorrect version numbers
+5. Missing required sections
+6. Inconsistent team references
+7. Missing or incorrect SchemaViewer component
