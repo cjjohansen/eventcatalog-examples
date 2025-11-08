@@ -1,0 +1,1118 @@
+asyncapi: 3.0.0
+id: >-
+  urn:com:galaxilogistics:schemas:logistics:delivery-tracking:delivery-tracking-service
+defaultContentType: avro/binary+{schemaId}
+info:
+  title: Delivery Tracking Service
+  version: 1.1.0
+  description: >
+    Delivery Tracking Service that consumes shipment dispatch events for
+    real-time tracking.
+
+    This service receives shipment dispatch events from the Warehouse Inventory
+    Service
+
+    and provides tracking updates and notifications to customers.
+
+
+    All events conform to CloudEvents v1.0.2 specification.
+
+
+    This service uses CloudEvents binary mode, where all CloudEvent context
+    attributes
+
+    are transmitted as message headers. Note: AMQP implementation uses
+    "cloudEvents:" prefix
+
+    (e.g., "cloudEvents:id"), while this spec uses "ce-" prefix for
+    documentation clarity.
+
+
+    **Tag Explanation:**
+      - `domain:{{DomainName}}`: Indicates the high-level business domain this API belongs to.
+      - `subdomain:{{SubdomainName}}`: Specifies a more focused area within the domain.
+      - `service:{{ServiceName}}`: Identifies the specific service that consumes the events.
+  contact:
+    name: Delivery Tracking Team - Logistics
+    email: GLS-DeliveryTracking@galaxilogistics.onmicrosoft.com
+servers:
+  production:
+    host: gl-eh-logistics-p-azwe.servicebus.windows.net
+    protocol: amqps
+    description: Azure Event Hub production namespace (AMQP)
+  test:
+    host: gl-eh-logistics-t-azwe.servicebus.windows.net
+    protocol: amqps
+    description: Azure Event Hub test namespace (AMQP)
+  sand:
+    host: gl-eh-logistics-s-azwe.servicebus.windows.net
+    protocol: amqps
+    description: Azure Event Hub sandbox namespace (AMQP)
+channels:
+  shipment-dispatched-events:
+    address: evh-shipment-dispatched-events
+    description: >-
+      This channel receives shipment dispatch events from the warehouse for
+      delivery tracking.
+    x-eventcatalog-channel-version: 1.1.0
+    messages:
+      ShipmentDispatched:
+        name: ShipmentDispatched
+        title: ShipmentDispatched
+        description: >-
+          Event consumed by delivery tracking service when a shipment has been
+          dispatched from the warehouse
+        x-eventcatalog-message-type: event
+        x-eventcatalog-message-version: 1.1.0
+        x-eventcatalog-role: client
+        headers:
+          type: object
+          description: >
+            CloudEvents context attributes as defined in the CloudEvents spec
+            v1.0.2.
+
+            In binary mode, these are transmitted as message headers with the
+            "cloudEvents:" prefix
+
+            (except for content-type which is a standard AMQP header).
+
+            Implementation follows the Galaxi Logistics Systems (GLS)
+            CloudEvents standards and integration
+
+            with Azure Event Hubs.
+          properties:
+            cloudEvents:id:
+              type: string
+              description: |
+                Unique identifier for the event.
+                Must be unique within producer scope.
+                Combined with source for global uniqueness.
+                Non-empty string, typically a UUID.
+              example: 66c65c00-cf49-4559-9443-1ad0563a4449
+              x-parser-schema-id: <anonymous-schema-2>
+            cloudEvents:source:
+              type: string
+              format: uri-reference
+              description: |
+                URI identifying the context where the event happened.
+                Must be non-empty. Prefer absolute URIs.
+              example: https://api.galaxilogistics.com/schemas/
+              x-parser-schema-id: <anonymous-schema-3>
+            cloudEvents:type:
+              type: string
+              description: |
+                Value describing the type of event.
+                Must use reverse-DNS prefix for Galaxi Logistics events.
+                Must be non-empty.
+              example: com.galaxilogistics.schemas.category.created
+              x-parser-schema-id: <anonymous-schema-4>
+            cloudEvents:specversion:
+              type: string
+              const: '1.0'
+              description: |
+                The version of the CloudEvents specification.
+                Must be "1.0" for CloudEvents 1.0.2 compatibility.
+              example: '1.0'
+              x-parser-schema-id: <anonymous-schema-5>
+            content-type:
+              type: string
+              description: >
+                Content type of the data attribute (RFC 2046 media type).
+
+                For Avro-serialized data in binary mode, this should be
+                'application/avro'.
+
+                When using Schema Registry, this can include schema information
+                as
+
+                'application/avro;schema=<schema-id>'.
+              example: application/avro
+              x-parser-schema-id: <anonymous-schema-6>
+            cloudEvents:time:
+              type: string
+              format: date-time
+              description: |
+                Timestamp of when the event happened.
+                RFC 3339 format.
+              example: '2023-09-15T08:22:33Z'
+              x-parser-schema-id: <anonymous-schema-7>
+            cloudEvents:dataschema:
+              type: string
+              format: uri
+              description: |
+                URI identifying the schema that data adheres to.
+                Points to Azure Schema Registry schema.
+              example: >-
+                https://myregistry.servicebus.windows.net/$schemagroups/defaultGroup/schemas/com.galaxilogistics.schemas.logistics.ShipmentDispatched
+              x-parser-schema-id: <anonymous-schema-8>
+            cloudEvents:subject:
+              type: string
+              description: |
+                Subject of the event in the context of the source.
+                For shipment events, typically the shipment ID.
+              example: shipment-SH-2024-001234
+              x-parser-schema-id: <anonymous-schema-9>
+            cloudEvents:datacontenttype:
+              type: string
+              description: >
+                Content type of the data value.
+
+                For Avro-serialized data with Schema Registry, use
+                'application/avro'.
+
+                This property is deprecated in favor of the content-type header
+                in binary mode.
+              example: application/avro
+              x-parser-schema-id: <anonymous-schema-10>
+            cloudEvents:sequence:
+              type: string
+              description: |
+                Sequence number of the event.
+                Used for ordering events in a stream.
+                Exposed via ISequenced interface in domain models.
+              example: '42'
+              x-parser-schema-id: <anonymous-schema-11>
+            cloudEvents:sequencetype:
+              type: string
+              description: |
+                Type of sequence.
+                Valid values: integer, string.
+              example: integer
+              x-parser-schema-id: <anonymous-schema-12>
+            cloudEvents:correlationid:
+              type: string
+              description: |
+                Correlation ID for linking events in the same logical flow.
+                Exposed via ICorrelated interface in domain models.
+              example: workflow-abc123
+              x-parser-schema-id: <anonymous-schema-13>
+            cloudEvents:partitionkey:
+              type: string
+              description: |
+                Partition key for the event.
+                Used by Event Hubs to determine partition assignment.
+                For category events, typically the category ID.
+              example: category-123
+              x-parser-schema-id: <anonymous-schema-14>
+            cloudEvents:traceparent:
+              type: string
+              description: |
+                W3C trace context trace-parent header.
+                Used for distributed tracing across services.
+              example: 00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01
+              x-parser-schema-id: <anonymous-schema-15>
+            cloudEvents:tracestate:
+              type: string
+              description: |
+                W3C trace context trace-state header.
+                Used for distributed tracing across services.
+              example: congo=t61rcWkgMzE
+              x-parser-schema-id: <anonymous-schema-16>
+            cloudEvents:schemaregistry:
+              type: string
+              description: |
+                The Azure Schema Registry namespace.
+                Used to identify the schema registry for validation.
+              example: myregistry.servicebus.windows.net
+              x-parser-schema-id: <anonymous-schema-17>
+            cloudEvents:schemagroup:
+              type: string
+              description: |
+                The Azure Schema Registry group name.
+                Follows schema group naming convention.
+              example: logistics
+              x-parser-schema-id: <anonymous-schema-18>
+            cloudEvents:schemaname:
+              type: string
+              description: |
+                The schema name used for the data payload.
+                Follows schema naming convention.
+              example: com.galaxilogistics.schemas.logistics.ShipmentDispatched
+              x-parser-schema-id: <anonymous-schema-19>
+            cloudEvents:schemaversion:
+              type: string
+              description: |
+                The version of the schema used for the data payload.
+                Semantic versioning format.
+              example: 1.1.0
+              x-parser-schema-id: <anonymous-schema-20>
+          required:
+            - cloudEvents:id
+            - cloudEvents:source
+            - cloudEvents:type
+            - cloudEvents:specversion
+            - content-type
+            - cloudEvents:time
+            - cloudEvents:dataschema
+            - cloudEvents:subject
+            - cloudEvents:datacontenttype
+            - cloudEvents:sequence
+            - cloudEvents:sequencetype
+            - cloudEvents:correlationid
+            - cloudEvents:partitionkey
+            - cloudEvents:traceparent
+            - cloudEvents:schemaregistry
+            - cloudEvents:schemagroup
+            - cloudEvents:schemaname
+            - cloudEvents:schemaversion
+          x-parser-schema-id: <anonymous-schema-1>
+        payload:
+          schemaFormat: application/vnd.apache.avro;version=1.9.0
+          schema:
+            type: object
+            required:
+              - shipment_id
+              - order_number
+              - customer_id
+              - warehouse_location
+              - carrier_name
+              - tracking_number
+              - estimated_delivery_date
+              - total_weight_kg
+              - total_value_usd
+              - number_of_packages
+              - dispatch_timestamp
+              - destination_country
+            properties:
+              shipment_id:
+                type: string
+                description: Unique identifier for the shipment.
+                x-parser-schema-id: <anonymous-schema-21>
+              order_number:
+                type: string
+                description: Order number associated with this shipment.
+                x-parser-schema-id: <anonymous-schema-22>
+              customer_id:
+                type: string
+                description: Unique identifier of the customer receiving the shipment.
+                x-parser-schema-id: <anonymous-schema-23>
+              warehouse_location:
+                type: string
+                description: >-
+                  Code identifying the warehouse from which the shipment was
+                  dispatched.
+                x-parser-schema-id: <anonymous-schema-24>
+              carrier_name:
+                type: string
+                description: Name of the shipping carrier handling the delivery.
+                x-parser-schema-id: <anonymous-schema-25>
+              tracking_number:
+                type: string
+                description: Tracking number provided by the carrier for shipment tracking.
+                x-parser-schema-id: <anonymous-schema-26>
+              estimated_delivery_date:
+                type: string
+                description: >-
+                  ISO 8601 formatted date indicating the estimated delivery
+                  date.
+                x-parser-schema-id: <anonymous-schema-27>
+              total_weight_kg:
+                type: number
+                format: double
+                description: Total weight of the shipment in kilograms.
+                x-parser-schema-id: <anonymous-schema-28>
+              total_value_usd:
+                type: number
+                format: double
+                description: Total monetary value of the shipment in USD.
+                x-parser-schema-id: <anonymous-schema-29>
+              number_of_packages:
+                type: integer
+                minimum: -2147483648
+                maximum: 2147483647
+                description: Number of packages included in the shipment.
+                x-parser-schema-id: <anonymous-schema-30>
+              dispatch_timestamp:
+                type: string
+                description: >-
+                  ISO 8601 formatted timestamp indicating when the shipment was
+                  dispatched.
+                x-parser-schema-id: <anonymous-schema-31>
+              destination_country:
+                type: string
+                description: ISO country code of the shipment destination.
+                x-parser-schema-id: <anonymous-schema-32>
+              priority_level:
+                type: string
+                description: Shipping priority level (STANDARD, EXPRESS, OVERNIGHT).
+                default: STANDARD
+                x-parser-schema-id: <anonymous-schema-33>
+            description: The data payload for shipment dispatch events
+            x-parser-schema-id: >-
+              com.galaxilogistics.schemas.logistics.warehouseinventory.events.v1.ShipmentDispatchedPayload
+          x-parser-original-payload:
+            type: record
+            name: ShipmentDispatchedPayload
+            namespace: com.galaxilogistics.schemas.logistics.warehouseinventory.events.v1
+            doc: The data payload for shipment dispatch events
+            x-schema-version: 1.1.0
+            fields:
+              - name: shipment_id
+                type: string
+                doc: Unique identifier for the shipment.
+              - name: order_number
+                type: string
+                doc: Order number associated with this shipment.
+              - name: customer_id
+                type: string
+                doc: Unique identifier of the customer receiving the shipment.
+              - name: warehouse_location
+                type: string
+                doc: >-
+                  Code identifying the warehouse from which the shipment was
+                  dispatched.
+              - name: carrier_name
+                type: string
+                doc: Name of the shipping carrier handling the delivery.
+              - name: tracking_number
+                type: string
+                doc: Tracking number provided by the carrier for shipment tracking.
+              - name: estimated_delivery_date
+                type: string
+                doc: >-
+                  ISO 8601 formatted date indicating the estimated delivery
+                  date.
+              - name: total_weight_kg
+                type: double
+                doc: Total weight of the shipment in kilograms.
+              - name: total_value_usd
+                type: double
+                doc: Total monetary value of the shipment in USD.
+              - name: number_of_packages
+                type: int
+                doc: Number of packages included in the shipment.
+              - name: dispatch_timestamp
+                type: string
+                doc: >-
+                  ISO 8601 formatted timestamp indicating when the shipment was
+                  dispatched.
+              - name: destination_country
+                type: string
+                doc: ISO country code of the shipment destination.
+              - name: priority_level
+                type: string
+                doc: Shipping priority level (STANDARD, EXPRESS, OVERNIGHT).
+                default: STANDARD
+        x-parser-unique-object-id: ShipmentDispatched
+    x-parser-unique-object-id: shipment-dispatched-events
+operations:
+  consumeShipmentDispatched:
+    x-eventcatalog-role: client
+    action: receive
+    channel:
+      address: evh-shipment-dispatched-events
+      description: >-
+        This channel receives shipment dispatch events from the warehouse for
+        delivery tracking.
+      x-eventcatalog-channel-version: 1.1.0
+      messages:
+        ShipmentDispatched:
+          name: ShipmentDispatched
+          title: ShipmentDispatched
+          description: >-
+            Event consumed by delivery tracking service when a shipment has been
+            dispatched from the warehouse
+          x-eventcatalog-message-type: event
+          x-eventcatalog-message-version: 1.1.0
+          x-eventcatalog-role: client
+          headers:
+            type: object
+            description: >
+              CloudEvents context attributes as defined in the CloudEvents spec
+              v1.0.2.
+
+              In binary mode, these are transmitted as message headers with the
+              "cloudEvents:" prefix
+
+              (except for content-type which is a standard AMQP header).
+
+              Implementation follows the Galaxi Logistics Systems (GLS)
+              CloudEvents standards and integration
+
+              with Azure Event Hubs.
+            properties:
+              cloudEvents:id:
+                type: string
+                description: |
+                  Unique identifier for the event.
+                  Must be unique within producer scope.
+                  Combined with source for global uniqueness.
+                  Non-empty string, typically a UUID.
+                example: 66c65c00-cf49-4559-9443-1ad0563a4449
+                x-parser-schema-id: <anonymous-schema-2>
+              cloudEvents:source:
+                type: string
+                format: uri-reference
+                description: |
+                  URI identifying the context where the event happened.
+                  Must be non-empty. Prefer absolute URIs.
+                example: https://api.galaxilogistics.com/schemas/
+                x-parser-schema-id: <anonymous-schema-3>
+              cloudEvents:type:
+                type: string
+                description: |
+                  Value describing the type of event.
+                  Must use reverse-DNS prefix for Galaxi Logistics events.
+                  Must be non-empty.
+                example: com.galaxilogistics.schemas.category.created
+                x-parser-schema-id: <anonymous-schema-4>
+              cloudEvents:specversion:
+                type: string
+                const: '1.0'
+                description: |
+                  The version of the CloudEvents specification.
+                  Must be "1.0" for CloudEvents 1.0.2 compatibility.
+                example: '1.0'
+                x-parser-schema-id: <anonymous-schema-5>
+              content-type:
+                type: string
+                description: >
+                  Content type of the data attribute (RFC 2046 media type).
+
+                  For Avro-serialized data in binary mode, this should be
+                  'application/avro'.
+
+                  When using Schema Registry, this can include schema
+                  information as
+
+                  'application/avro;schema=<schema-id>'.
+                example: application/avro
+                x-parser-schema-id: <anonymous-schema-6>
+              cloudEvents:time:
+                type: string
+                format: date-time
+                description: |
+                  Timestamp of when the event happened.
+                  RFC 3339 format.
+                example: '2023-09-15T08:22:33Z'
+                x-parser-schema-id: <anonymous-schema-7>
+              cloudEvents:dataschema:
+                type: string
+                format: uri
+                description: |
+                  URI identifying the schema that data adheres to.
+                  Points to Azure Schema Registry schema.
+                example: >-
+                  https://myregistry.servicebus.windows.net/$schemagroups/defaultGroup/schemas/com.galaxilogistics.schemas.logistics.ShipmentDispatched
+                x-parser-schema-id: <anonymous-schema-8>
+              cloudEvents:subject:
+                type: string
+                description: |
+                  Subject of the event in the context of the source.
+                  For shipment events, typically the shipment ID.
+                example: shipment-SH-2024-001234
+                x-parser-schema-id: <anonymous-schema-9>
+              cloudEvents:datacontenttype:
+                type: string
+                description: >
+                  Content type of the data value.
+
+                  For Avro-serialized data with Schema Registry, use
+                  'application/avro'.
+
+                  This property is deprecated in favor of the content-type
+                  header in binary mode.
+                example: application/avro
+                x-parser-schema-id: <anonymous-schema-10>
+              cloudEvents:sequence:
+                type: string
+                description: |
+                  Sequence number of the event.
+                  Used for ordering events in a stream.
+                  Exposed via ISequenced interface in domain models.
+                example: '42'
+                x-parser-schema-id: <anonymous-schema-11>
+              cloudEvents:sequencetype:
+                type: string
+                description: |
+                  Type of sequence.
+                  Valid values: integer, string.
+                example: integer
+                x-parser-schema-id: <anonymous-schema-12>
+              cloudEvents:correlationid:
+                type: string
+                description: |
+                  Correlation ID for linking events in the same logical flow.
+                  Exposed via ICorrelated interface in domain models.
+                example: workflow-abc123
+                x-parser-schema-id: <anonymous-schema-13>
+              cloudEvents:partitionkey:
+                type: string
+                description: |
+                  Partition key for the event.
+                  Used by Event Hubs to determine partition assignment.
+                  For category events, typically the category ID.
+                example: category-123
+                x-parser-schema-id: <anonymous-schema-14>
+              cloudEvents:traceparent:
+                type: string
+                description: |
+                  W3C trace context trace-parent header.
+                  Used for distributed tracing across services.
+                example: 00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01
+                x-parser-schema-id: <anonymous-schema-15>
+              cloudEvents:tracestate:
+                type: string
+                description: |
+                  W3C trace context trace-state header.
+                  Used for distributed tracing across services.
+                example: congo=t61rcWkgMzE
+                x-parser-schema-id: <anonymous-schema-16>
+              cloudEvents:schemaregistry:
+                type: string
+                description: |
+                  The Azure Schema Registry namespace.
+                  Used to identify the schema registry for validation.
+                example: myregistry.servicebus.windows.net
+                x-parser-schema-id: <anonymous-schema-17>
+              cloudEvents:schemagroup:
+                type: string
+                description: |
+                  The Azure Schema Registry group name.
+                  Follows schema group naming convention.
+                example: logistics
+                x-parser-schema-id: <anonymous-schema-18>
+              cloudEvents:schemaname:
+                type: string
+                description: |
+                  The schema name used for the data payload.
+                  Follows schema naming convention.
+                example: com.galaxilogistics.schemas.logistics.ShipmentDispatched
+                x-parser-schema-id: <anonymous-schema-19>
+              cloudEvents:schemaversion:
+                type: string
+                description: |
+                  The version of the schema used for the data payload.
+                  Semantic versioning format.
+                example: 1.1.0
+                x-parser-schema-id: <anonymous-schema-20>
+            required:
+              - cloudEvents:id
+              - cloudEvents:source
+              - cloudEvents:type
+              - cloudEvents:specversion
+              - content-type
+              - cloudEvents:time
+              - cloudEvents:dataschema
+              - cloudEvents:subject
+              - cloudEvents:datacontenttype
+              - cloudEvents:sequence
+              - cloudEvents:sequencetype
+              - cloudEvents:correlationid
+              - cloudEvents:partitionkey
+              - cloudEvents:traceparent
+              - cloudEvents:schemaregistry
+              - cloudEvents:schemagroup
+              - cloudEvents:schemaname
+              - cloudEvents:schemaversion
+            x-parser-schema-id: <anonymous-schema-1>
+          payload:
+            schemaFormat: application/vnd.apache.avro;version=1.9.0
+            schema:
+              type: object
+              required:
+                - shipment_id
+                - order_number
+                - customer_id
+                - warehouse_location
+                - carrier_name
+                - tracking_number
+                - estimated_delivery_date
+                - total_weight_kg
+                - total_value_usd
+                - number_of_packages
+                - dispatch_timestamp
+                - destination_country
+              properties:
+                shipment_id:
+                  type: string
+                  description: Unique identifier for the shipment.
+                  x-parser-schema-id: <anonymous-schema-21>
+                order_number:
+                  type: string
+                  description: Order number associated with this shipment.
+                  x-parser-schema-id: <anonymous-schema-22>
+                customer_id:
+                  type: string
+                  description: Unique identifier of the customer receiving the shipment.
+                  x-parser-schema-id: <anonymous-schema-23>
+                warehouse_location:
+                  type: string
+                  description: >-
+                    Code identifying the warehouse from which the shipment was
+                    dispatched.
+                  x-parser-schema-id: <anonymous-schema-24>
+                carrier_name:
+                  type: string
+                  description: Name of the shipping carrier handling the delivery.
+                  x-parser-schema-id: <anonymous-schema-25>
+                tracking_number:
+                  type: string
+                  description: >-
+                    Tracking number provided by the carrier for shipment
+                    tracking.
+                  x-parser-schema-id: <anonymous-schema-26>
+                estimated_delivery_date:
+                  type: string
+                  description: >-
+                    ISO 8601 formatted date indicating the estimated delivery
+                    date.
+                  x-parser-schema-id: <anonymous-schema-27>
+                total_weight_kg:
+                  type: number
+                  format: double
+                  description: Total weight of the shipment in kilograms.
+                  x-parser-schema-id: <anonymous-schema-28>
+                total_value_usd:
+                  type: number
+                  format: double
+                  description: Total monetary value of the shipment in USD.
+                  x-parser-schema-id: <anonymous-schema-29>
+                number_of_packages:
+                  type: integer
+                  minimum: -2147483648
+                  maximum: 2147483647
+                  description: Number of packages included in the shipment.
+                  x-parser-schema-id: <anonymous-schema-30>
+                dispatch_timestamp:
+                  type: string
+                  description: >-
+                    ISO 8601 formatted timestamp indicating when the shipment
+                    was dispatched.
+                  x-parser-schema-id: <anonymous-schema-31>
+                destination_country:
+                  type: string
+                  description: ISO country code of the shipment destination.
+                  x-parser-schema-id: <anonymous-schema-32>
+                priority_level:
+                  type: string
+                  description: Shipping priority level (STANDARD, EXPRESS, OVERNIGHT).
+                  default: STANDARD
+                  x-parser-schema-id: <anonymous-schema-33>
+              description: The data payload for shipment dispatch events
+              x-parser-schema-id: >-
+                com.galaxilogistics.schemas.logistics.warehouseinventory.events.v1.ShipmentDispatchedPayload
+            x-parser-original-payload:
+              type: record
+              name: ShipmentDispatchedPayload
+              namespace: >-
+                com.galaxilogistics.schemas.logistics.warehouseinventory.events.v1
+              doc: The data payload for shipment dispatch events
+              x-schema-version: 1.1.0
+              fields:
+                - name: shipment_id
+                  type: string
+                  doc: Unique identifier for the shipment.
+                - name: order_number
+                  type: string
+                  doc: Order number associated with this shipment.
+                - name: customer_id
+                  type: string
+                  doc: Unique identifier of the customer receiving the shipment.
+                - name: warehouse_location
+                  type: string
+                  doc: >-
+                    Code identifying the warehouse from which the shipment was
+                    dispatched.
+                - name: carrier_name
+                  type: string
+                  doc: Name of the shipping carrier handling the delivery.
+                - name: tracking_number
+                  type: string
+                  doc: >-
+                    Tracking number provided by the carrier for shipment
+                    tracking.
+                - name: estimated_delivery_date
+                  type: string
+                  doc: >-
+                    ISO 8601 formatted date indicating the estimated delivery
+                    date.
+                - name: total_weight_kg
+                  type: double
+                  doc: Total weight of the shipment in kilograms.
+                - name: total_value_usd
+                  type: double
+                  doc: Total monetary value of the shipment in USD.
+                - name: number_of_packages
+                  type: int
+                  doc: Number of packages included in the shipment.
+                - name: dispatch_timestamp
+                  type: string
+                  doc: >-
+                    ISO 8601 formatted timestamp indicating when the shipment
+                    was dispatched.
+                - name: destination_country
+                  type: string
+                  doc: ISO country code of the shipment destination.
+                - name: priority_level
+                  type: string
+                  doc: Shipping priority level (STANDARD, EXPRESS, OVERNIGHT).
+                  default: STANDARD
+          x-parser-unique-object-id: ShipmentDispatched
+      x-parser-unique-object-id: shipment-dispatched-events
+    description: >
+      Consume shipment dispatch events from the shipment-dispatched-events
+      channel.
+
+      This operation is performed by the Delivery Tracking Service to receive
+      shipment
+
+      information for real-time tracking and customer notifications.
+    summary: Consume shipment dispatch events
+    tags:
+      - name: consumer
+        description: Inbound operation - service consumes events from this channel
+      - name: delivery-tracking
+        description: Real-time shipment tracking and customer notification operations
+    bindings:
+      amqp:
+        ack: true
+        bindingVersion: 0.3.0
+    x-parser-unique-object-id: consumeShipmentDispatched
+components:
+  messages:
+    ShipmentDispatched:
+      name: ShipmentDispatched
+      title: ShipmentDispatched
+      description: >-
+        Event consumed by delivery tracking service when a shipment has been
+        dispatched from the warehouse
+      x-eventcatalog-message-type: event
+      x-eventcatalog-message-version: 1.1.0
+      x-eventcatalog-role: client
+      headers:
+        type: object
+        description: >
+          CloudEvents context attributes as defined in the CloudEvents spec
+          v1.0.2.
+
+          In binary mode, these are transmitted as message headers with the
+          "cloudEvents:" prefix
+
+          (except for content-type which is a standard AMQP header).
+
+          Implementation follows the Galaxi Logistics Systems (GLS) CloudEvents
+          standards and integration
+
+          with Azure Event Hubs.
+        properties:
+          cloudEvents:id:
+            type: string
+            description: |
+              Unique identifier for the event.
+              Must be unique within producer scope.
+              Combined with source for global uniqueness.
+              Non-empty string, typically a UUID.
+            example: 66c65c00-cf49-4559-9443-1ad0563a4449
+            x-parser-schema-id: <anonymous-schema-2>
+          cloudEvents:source:
+            type: string
+            format: uri-reference
+            description: |
+              URI identifying the context where the event happened.
+              Must be non-empty. Prefer absolute URIs.
+            example: https://api.galaxilogistics.com/schemas/
+            x-parser-schema-id: <anonymous-schema-3>
+          cloudEvents:type:
+            type: string
+            description: |
+              Value describing the type of event.
+              Must use reverse-DNS prefix for Galaxi Logistics events.
+              Must be non-empty.
+            example: com.galaxilogistics.schemas.category.created
+            x-parser-schema-id: <anonymous-schema-4>
+          cloudEvents:specversion:
+            type: string
+            const: '1.0'
+            description: |
+              The version of the CloudEvents specification.
+              Must be "1.0" for CloudEvents 1.0.2 compatibility.
+            example: '1.0'
+            x-parser-schema-id: <anonymous-schema-5>
+          content-type:
+            type: string
+            description: >
+              Content type of the data attribute (RFC 2046 media type).
+
+              For Avro-serialized data in binary mode, this should be
+              'application/avro'.
+
+              When using Schema Registry, this can include schema information as
+
+              'application/avro;schema=<schema-id>'.
+            example: application/avro
+            x-parser-schema-id: <anonymous-schema-6>
+          cloudEvents:time:
+            type: string
+            format: date-time
+            description: |
+              Timestamp of when the event happened.
+              RFC 3339 format.
+            example: '2023-09-15T08:22:33Z'
+            x-parser-schema-id: <anonymous-schema-7>
+          cloudEvents:dataschema:
+            type: string
+            format: uri
+            description: |
+              URI identifying the schema that data adheres to.
+              Points to Azure Schema Registry schema.
+            example: >-
+              https://myregistry.servicebus.windows.net/$schemagroups/defaultGroup/schemas/com.galaxilogistics.schemas.logistics.ShipmentDispatched
+            x-parser-schema-id: <anonymous-schema-8>
+          cloudEvents:subject:
+            type: string
+            description: |
+              Subject of the event in the context of the source.
+              For shipment events, typically the shipment ID.
+            example: shipment-SH-2024-001234
+            x-parser-schema-id: <anonymous-schema-9>
+          cloudEvents:datacontenttype:
+            type: string
+            description: >
+              Content type of the data value.
+
+              For Avro-serialized data with Schema Registry, use
+              'application/avro'.
+
+              This property is deprecated in favor of the content-type header in
+              binary mode.
+            example: application/avro
+            x-parser-schema-id: <anonymous-schema-10>
+          cloudEvents:sequence:
+            type: string
+            description: |
+              Sequence number of the event.
+              Used for ordering events in a stream.
+              Exposed via ISequenced interface in domain models.
+            example: '42'
+            x-parser-schema-id: <anonymous-schema-11>
+          cloudEvents:sequencetype:
+            type: string
+            description: |
+              Type of sequence.
+              Valid values: integer, string.
+            example: integer
+            x-parser-schema-id: <anonymous-schema-12>
+          cloudEvents:correlationid:
+            type: string
+            description: |
+              Correlation ID for linking events in the same logical flow.
+              Exposed via ICorrelated interface in domain models.
+            example: workflow-abc123
+            x-parser-schema-id: <anonymous-schema-13>
+          cloudEvents:partitionkey:
+            type: string
+            description: |
+              Partition key for the event.
+              Used by Event Hubs to determine partition assignment.
+              For category events, typically the category ID.
+            example: category-123
+            x-parser-schema-id: <anonymous-schema-14>
+          cloudEvents:traceparent:
+            type: string
+            description: |
+              W3C trace context trace-parent header.
+              Used for distributed tracing across services.
+            example: 00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01
+            x-parser-schema-id: <anonymous-schema-15>
+          cloudEvents:tracestate:
+            type: string
+            description: |
+              W3C trace context trace-state header.
+              Used for distributed tracing across services.
+            example: congo=t61rcWkgMzE
+            x-parser-schema-id: <anonymous-schema-16>
+          cloudEvents:schemaregistry:
+            type: string
+            description: |
+              The Azure Schema Registry namespace.
+              Used to identify the schema registry for validation.
+            example: myregistry.servicebus.windows.net
+            x-parser-schema-id: <anonymous-schema-17>
+          cloudEvents:schemagroup:
+            type: string
+            description: |
+              The Azure Schema Registry group name.
+              Follows schema group naming convention.
+            example: logistics
+            x-parser-schema-id: <anonymous-schema-18>
+          cloudEvents:schemaname:
+            type: string
+            description: |
+              The schema name used for the data payload.
+              Follows schema naming convention.
+            example: com.galaxilogistics.schemas.logistics.ShipmentDispatched
+            x-parser-schema-id: <anonymous-schema-19>
+          cloudEvents:schemaversion:
+            type: string
+            description: |
+              The version of the schema used for the data payload.
+              Semantic versioning format.
+            example: 1.1.0
+            x-parser-schema-id: <anonymous-schema-20>
+        required:
+          - cloudEvents:id
+          - cloudEvents:source
+          - cloudEvents:type
+          - cloudEvents:specversion
+          - content-type
+          - cloudEvents:time
+          - cloudEvents:dataschema
+          - cloudEvents:subject
+          - cloudEvents:datacontenttype
+          - cloudEvents:sequence
+          - cloudEvents:sequencetype
+          - cloudEvents:correlationid
+          - cloudEvents:partitionkey
+          - cloudEvents:traceparent
+          - cloudEvents:schemaregistry
+          - cloudEvents:schemagroup
+          - cloudEvents:schemaname
+          - cloudEvents:schemaversion
+        x-parser-schema-id: <anonymous-schema-1>
+      payload:
+        schemaFormat: application/vnd.apache.avro;version=1.9.0
+        schema:
+          type: object
+          required:
+            - shipment_id
+            - order_number
+            - customer_id
+            - warehouse_location
+            - carrier_name
+            - tracking_number
+            - estimated_delivery_date
+            - total_weight_kg
+            - total_value_usd
+            - number_of_packages
+            - dispatch_timestamp
+            - destination_country
+          properties:
+            shipment_id:
+              type: string
+              description: Unique identifier for the shipment.
+              x-parser-schema-id: <anonymous-schema-21>
+            order_number:
+              type: string
+              description: Order number associated with this shipment.
+              x-parser-schema-id: <anonymous-schema-22>
+            customer_id:
+              type: string
+              description: Unique identifier of the customer receiving the shipment.
+              x-parser-schema-id: <anonymous-schema-23>
+            warehouse_location:
+              type: string
+              description: >-
+                Code identifying the warehouse from which the shipment was
+                dispatched.
+              x-parser-schema-id: <anonymous-schema-24>
+            carrier_name:
+              type: string
+              description: Name of the shipping carrier handling the delivery.
+              x-parser-schema-id: <anonymous-schema-25>
+            tracking_number:
+              type: string
+              description: Tracking number provided by the carrier for shipment tracking.
+              x-parser-schema-id: <anonymous-schema-26>
+            estimated_delivery_date:
+              type: string
+              description: ISO 8601 formatted date indicating the estimated delivery date.
+              x-parser-schema-id: <anonymous-schema-27>
+            total_weight_kg:
+              type: number
+              format: double
+              description: Total weight of the shipment in kilograms.
+              x-parser-schema-id: <anonymous-schema-28>
+            total_value_usd:
+              type: number
+              format: double
+              description: Total monetary value of the shipment in USD.
+              x-parser-schema-id: <anonymous-schema-29>
+            number_of_packages:
+              type: integer
+              minimum: -2147483648
+              maximum: 2147483647
+              description: Number of packages included in the shipment.
+              x-parser-schema-id: <anonymous-schema-30>
+            dispatch_timestamp:
+              type: string
+              description: >-
+                ISO 8601 formatted timestamp indicating when the shipment was
+                dispatched.
+              x-parser-schema-id: <anonymous-schema-31>
+            destination_country:
+              type: string
+              description: ISO country code of the shipment destination.
+              x-parser-schema-id: <anonymous-schema-32>
+            priority_level:
+              type: string
+              description: Shipping priority level (STANDARD, EXPRESS, OVERNIGHT).
+              default: STANDARD
+              x-parser-schema-id: <anonymous-schema-33>
+          description: The data payload for shipment dispatch events
+          x-parser-schema-id: >-
+            com.galaxilogistics.schemas.logistics.warehouseinventory.events.v1.ShipmentDispatchedPayload
+        x-parser-original-payload:
+          type: record
+          name: ShipmentDispatchedPayload
+          namespace: com.galaxilogistics.schemas.logistics.warehouseinventory.events.v1
+          doc: The data payload for shipment dispatch events
+          x-schema-version: 1.1.0
+          fields:
+            - name: shipment_id
+              type: string
+              doc: Unique identifier for the shipment.
+            - name: order_number
+              type: string
+              doc: Order number associated with this shipment.
+            - name: customer_id
+              type: string
+              doc: Unique identifier of the customer receiving the shipment.
+            - name: warehouse_location
+              type: string
+              doc: >-
+                Code identifying the warehouse from which the shipment was
+                dispatched.
+            - name: carrier_name
+              type: string
+              doc: Name of the shipping carrier handling the delivery.
+            - name: tracking_number
+              type: string
+              doc: Tracking number provided by the carrier for shipment tracking.
+            - name: estimated_delivery_date
+              type: string
+              doc: ISO 8601 formatted date indicating the estimated delivery date.
+            - name: total_weight_kg
+              type: double
+              doc: Total weight of the shipment in kilograms.
+            - name: total_value_usd
+              type: double
+              doc: Total monetary value of the shipment in USD.
+            - name: number_of_packages
+              type: int
+              doc: Number of packages included in the shipment.
+            - name: dispatch_timestamp
+              type: string
+              doc: >-
+                ISO 8601 formatted timestamp indicating when the shipment was
+                dispatched.
+            - name: destination_country
+              type: string
+              doc: ISO country code of the shipment destination.
+            - name: priority_level
+              type: string
+              doc: Shipping priority level (STANDARD, EXPRESS, OVERNIGHT).
+              default: STANDARD
+      x-parser-unique-object-id: ShipmentDispatched
+  tags:
+    consumer:
+      name: consumer
+      description: Inbound operation - service consumes events from this channel
+    delivery-tracking:
+      name: delivery-tracking
+      description: Real-time shipment tracking and customer notification operations
+    logistics:
+      name: logistics
+      description: Logistics and supply chain operations
+x-parser-spec-parsed: true
+x-parser-api-version: 3

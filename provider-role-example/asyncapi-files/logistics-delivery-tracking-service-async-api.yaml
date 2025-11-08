@@ -34,10 +34,16 @@ servers:
 
 channels:
   shipment-dispatched-events:
-    $ref: './logistics-warehouse-inventory-service-async-api.yaml#/channels/shipment-dispatched-events'
+    address: 'evh-shipment-dispatched-events'
+    description: This channel receives shipment dispatch events from the warehouse for delivery tracking.
+    x-eventcatalog-channel-version: 1.1.0
+    messages:
+      ShipmentDispatched:
+        $ref: '#/components/messages/ShipmentDispatched'
 
 operations:
   consumeShipmentDispatched:
+    x-eventcatalog-role: client
     action: receive
     channel:
       $ref: '#/channels/shipment-dispatched-events'
@@ -49,15 +55,24 @@ operations:
     tags:
       - $ref: '#/components/tags/consumer'
       - $ref: '#/components/tags/delivery-tracking'
-    messages:
-      - $ref: '#/channels/shipment-dispatched-events/messages/ShipmentDispatched'
-        x-eventcatalog-role: client
     bindings:
       amqp:
         ack: true
         bindingVersion: '0.3.0'
 
 components:
+  messages:
+    ShipmentDispatched:
+      name: ShipmentDispatched
+      title: ShipmentDispatched  
+      description: Event consumed by delivery tracking service when a shipment has been dispatched from the warehouse
+      x-eventcatalog-message-type: event
+      x-eventcatalog-message-version: 1.1.0
+      x-eventcatalog-role: client
+      headers:
+        $ref: './shared/cloudevents-amqp.yaml#/components/schemas/CloudEventHeaders'
+      payload:
+        $ref: './logistics-warehouse-inventory-service-async-api.yaml#/components/schemas/ShipmentDispatchedPayload'
   tags:
     consumer:
       name: consumer

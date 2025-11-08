@@ -1,0 +1,75 @@
+{
+  "type": "record",
+  "name": "ShipmentDispatchedPayload",
+  "namespace": "com.galaxilogistics.schemas.logistics.warehouseinventory.events.v1",
+  "doc": "The data payload for shipment dispatch events",
+  "x-schema-version": "1.1.0",
+  "fields": [
+    {
+      "name": "shipment_id",
+      "type": "string",
+      "doc": "Unique identifier for the shipment."
+    },
+    {
+      "name": "order_number",
+      "type": "string",
+      "doc": "Order number associated with this shipment."
+    },
+    {
+      "name": "customer_id",
+      "type": "string",
+      "doc": "Unique identifier of the customer receiving the shipment."
+    },
+    {
+      "name": "warehouse_location",
+      "type": "string",
+      "doc": "Code identifying the warehouse from which the shipment was dispatched."
+    },
+    {
+      "name": "carrier_name",
+      "type": "string",
+      "doc": "Name of the shipping carrier handling the delivery."
+    },
+    {
+      "name": "tracking_number",
+      "type": "string",
+      "doc": "Tracking number provided by the carrier for shipment tracking."
+    },
+    {
+      "name": "estimated_delivery_date",
+      "type": "string",
+      "doc": "ISO 8601 formatted date indicating the estimated delivery date."
+    },
+    {
+      "name": "total_weight_kg",
+      "type": "double",
+      "doc": "Total weight of the shipment in kilograms."
+    },
+    {
+      "name": "total_value_usd",
+      "type": "double",
+      "doc": "Total monetary value of the shipment in USD."
+    },
+    {
+      "name": "number_of_packages",
+      "type": "int",
+      "doc": "Number of packages included in the shipment."
+    },
+    {
+      "name": "dispatch_timestamp",
+      "type": "string",
+      "doc": "ISO 8601 formatted timestamp indicating when the shipment was dispatched."
+    },
+    {
+      "name": "destination_country",
+      "type": "string",
+      "doc": "ISO country code of the shipment destination."
+    },
+    {
+      "name": "priority_level",
+      "type": "string",
+      "doc": "Shipping priority level (STANDARD, EXPRESS, OVERNIGHT).",
+      "default": "STANDARD"
+    }
+  ]
+}

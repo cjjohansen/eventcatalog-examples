@@ -1,0 +1,49 @@
+---
+id: warehouse-inventory-service
+name: Warehouse Inventory Service
+version: 1.1.0
+summary: ''
+badges:
+  - content: 'top-level-domain:Logistics'
+    textColor: blue
+    backgroundColor: blue
+  - content: 'domain:WarehouseInventory'
+    textColor: blue
+    backgroundColor: blue
+  - content: 'service:WarehouseInventoryService'
+    textColor: blue
+    backgroundColor: blue
+  - content: produce
+    textColor: blue
+    backgroundColor: blue
+sends:
+  - id: ShipmentDispatched
+    version: 1.1.0
+receives: []
+schemaPath: logistics-warehouse-inventory-service-async-api.yaml
+specifications:
+  asyncapiPath: logistics-warehouse-inventory-service-async-api.yaml
+owners:
+  - warehouse-operations-team
+---
+Event driven API for Warehouse Inventory Management.
+The service handles shipment dispatch events following the CloudEvents standard.
+All events conform to CloudEvents v1.0.2 specification.
+
+**Tag Explanation:**
+  - top-level-domain:`{{TopLevelDomainName}}`: Represents the highest-level grouping for business capabilities, used for broad classification and discovery (e.g., top-level-domain:Logistics).
+  - domain:`{{DomainName}}`: Indicates the high-level business domain this API belongs to. Used for grouping and discovery across the platform (e.g., domain:WarehouseInventory).
+  - subdomain:`{{SubdomainName}}`: Specifies a more focused area within the domain, often aligned with a specific business capability or bounded context (e.g., subdomain:Shipments).
+  - service:`{{ServiceName}}`: Identifies the specific service or microservice that owns or produces the events described in this AsyncAPI spec (e.g., service:WarehouseInventoryService).
+
+These tags are used for context, traceability, and to enable automated tooling to organize, search, and link AsyncAPI specs, event catalogs, and Azure resources consistently.
+
+This service uses CloudEvents binary mode, where all CloudEvent context attributes are transmitted as message headers. Note: AMQP implementation uses "cloudEvents:" prefix (e.g., "cloudEvents:id"), while this spec uses "ce-" prefix for documentation clarity.
+
+The event data schemas are defined in this document and also stored in the Azure Schema Registry for runtime validation.
+
+Implementation follows Galaxi Logistics Systems (GLS) CloudEvents standards as defined in the cursor rules (cloudevents.mdc and cloudevents-eventhub.mdc).
+  
+
+## Architecture diagram
+<NodeGraph />

@@ -58,7 +58,6 @@ channels:
     messages:
       ShipmentDispatched:
         $ref: '#/components/messages/ShipmentDispatched'
-        x-eventcatalog-role: provider
 
 operations:
   produceShipmentDispatched:
@@ -72,7 +71,6 @@ operations:
     summary: Produce shipment dispatch events
     messages:
       - $ref: '#/channels/shipment-dispatched-events/messages/ShipmentDispatched'
-        x-eventcatalog-role: provider
     bindings:
       amqp:
         ack: true
@@ -101,6 +99,7 @@ components:
       description: Event emitted when a shipment has been dispatched from the warehouse and is ready for delivery tracking.
       x-eventcatalog-message-type: event
       x-eventcatalog-message-version: 1.1.0
+      x-eventcatalog-role: provider
       headers:
         $ref: './shared/cloudevents-amqp.yaml#/components/schemas/CloudEventHeaders'
       payload:
